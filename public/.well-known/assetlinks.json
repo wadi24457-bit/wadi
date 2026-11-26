@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.instinct.wadi",
+        "sha256_cert_fingerprints": ["53:A6:1F:AA:30:34:3B:B2:51:4A:33:CA:B8:83:1B:2B:5D:F2:B9:6F:A4:43:5A:F2:93:13:4C:70:C2:C2:7C:AC"]
+      }
+    }]

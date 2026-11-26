@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /wadi.apk
+
+Sitemap: https://wadi-9ni.pages.dev/sitemap.xml
