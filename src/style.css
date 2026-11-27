@@ -365,3 +365,6 @@ button, select, textarea, input { touch-action: manipulation; }
 .tr-live { margin-top: 12px; }
 .tr-livevid { width: 100%; max-height: 60vh; background: #000; border-radius: 12px; object-fit: cover; }
 .tr-liveact { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+.tr-auth-or{display:flex;align-items:center;gap:10px;color:var(--tr-ink2);font-size:13px}.tr-auth-or:before,.tr-auth-or:after{content:"";flex:1;height:1px;background:var(--tr-border)}
+.tr-auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--tr-border);background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--tr-shadow)}.tr-auth-google:active{transform:scale(.98)}

@@ -4,7 +4,30 @@ const KEY = 'tr.auth.v1';
 
 export interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email: string }; }
 
+function fromHash(): Session | null {
+    try {
+        const h = location.hash || '';
+        if (h.indexOf('access_token=') < 0) return null;
+        const q: Record<string, string> = {};
+        h.replace(/^#/, '').split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+        if (!q.access_token || !q.refresh_token) return null;
+        const b = q.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const p = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4)))));
+        const s: Session = {
+            access_token: q.access_token, refresh_token: q.refresh_token,
+            expires_at: Number(q.expires_at) || Math.floor(Date.now() / 1000) + (Number(q.expires_in) || 3600),
+            user: { id: p.sub, email: p.email || '' },
+        };
+        save(s);
+        history.replaceState(null, '', location.pathname + location.search);
+        return s;
+    } catch { return null; }
+}
+export function googleSignIn(): void {
+    location.href = URL_BASE + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/');
+}
 export function loadSession(): Session | null {
+    const oauth = fromHash(); if (oauth) return oauth;
     try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) as Session : null; } catch { return null; }
 }
 function save(s: Session | null) {
