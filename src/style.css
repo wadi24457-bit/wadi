@@ -368,3 +368,9 @@ button, select, textarea, input { touch-action: manipulation; }
 
 .tr-auth-or{display:flex;align-items:center;gap:10px;color:var(--tr-ink2);font-size:13px}.tr-auth-or:before,.tr-auth-or:after{content:"";flex:1;height:1px;background:var(--tr-border)}
 .tr-auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--tr-border);background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--tr-shadow)}.tr-auth-google:active{transform:scale(.98)}
+
+.tr-voicepick{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.tr-voice-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--tr-line,rgba(0,0,0,.12));border-radius:14px;background:rgba(16,185,129,.06)}
+.tr-voice-label{font-size:12px;opacity:.7}
+.tr-voice-select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:inherit;color:inherit;font:inherit}
+.tr-voice-card .sh-choice{margin:0}

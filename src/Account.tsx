@@ -7,7 +7,7 @@ const MSG: Record<string, [string, string]> = {
     invalid_credentials: ['الإيميل أو الباسورد غلط', 'Wrong email or password'],
     user_already_exists: ['الإيميل ده مسجل قبل كده، سجّل دخول', 'This email is already registered, sign in instead'],
     email_exists: ['الإيميل ده مسجل قبل كده، سجّل دخول', 'This email is already registered, sign in instead'],
-    weak_password: ['الباسورد ضعيف، استخدم 6 حروف على الأقل', 'Password is too weak, use at least 6 characters'],
+    weak_password: ['الباسورد ضعيف، استخدم 8 حروف على الأقل', 'Password is too weak, use at least 8 characters'],
     validation_failed: ['اكتب إيميل صحيح', 'Enter a valid email'],
     email_address_invalid: ['اكتب إيميل صحيح', 'Enter a valid email'],
     user_banned: ['حسابك محظور من استخدام التطبيق. تواصل مع المسؤول.', 'Your account is blocked from using this app. Contact the admin.'],
@@ -28,7 +28,7 @@ export function AuthForm() {
         e.preventDefault();
         setErr('');
         if (!email.includes('@')) { setErr(ar ? 'اكتب إيميل صحيح' : 'Enter a valid email'); return; }
-        if (pw.length < 6) { setErr(ar ? 'الباسورد 6 حروف على الأقل' : 'Password must be at least 6 characters'); return; }
+        if (pw.length < 8) { setErr(ar ? 'الباسورد 8 حروف على الأقل' : 'Password must be at least 8 characters'); return; }
         setBusy(true);
         try { await login(email.trim(), pw, mode); }
         catch (x: any) {

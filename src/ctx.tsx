@@ -24,6 +24,7 @@ export interface AppState {
     addWord: (word: string, entry: string) => void;
     removeWord: (id: string) => void;
     ttsRate: number;
+    voicePrefs: Record<string, VoicePref>; setVoicePref: (lang: string, p: VoicePref) => void;
     setTtsRate: (v: number) => void;
     ready: boolean;
     user: { id: string; email: string } | null;
@@ -45,6 +46,8 @@ export function useAppState(): AppState {
     const [ui, setUi, uiSaved] = useLocalState<UiLang>('tr.ui.v1', 'ar');
     const [theme, setTheme, themeSaved] = useLocalState<'light' | 'dark'>('tr.theme.v1', 'light');
     const [ttsRate, setTtsRate, rateSaved] = useLocalState<number>('tr.ttsrate.v1', 1);
+    const [vprefs, setVprefs] = useLocalState<Record<string, VoicePref>>('tr.voice.v1', {});
+    setVoicePrefs(vprefs);
     const [history, setHistory] = useState<SavedItem[]>([]);
     const [favs, setFavs] = useState<SavedItem[]>([]);
     const [vocab, setVocab] = useState<SavedWord[]>([]);
@@ -150,22 +153,51 @@ export function useAppState(): AppState {
         history: history || [], addHistory, clearHistory: () => setHistory([]),
         favs: favs || [], isFav, toggleFav, removeFav: (id) => setFavs((favs || []).filter((f) => f.id !== id)),
         vocab: vocab || [], addWord, removeWord: (id) => setVocab((vocab || []).filter((w) => w.id !== id)),
+        voicePrefs: vprefs || {}, setVoicePref: (lang, p) => setVprefs({ ...(vprefs || {}), [lang]: p }),
         ttsRate: typeof ttsRate === 'number' ? ttsRate : 1, setTtsRate: (v) => { if (rateSaved.ready) setTtsRate(v); },
         ready, user, syncState, login, logout, isAdmin, blockedMsg,
         goAccount: () => goRef.current(), setGoAccount: (f) => { goRef.current = f; },
     };
 }
 
+export interface VoicePref { voice?: string; gender?: 'f' | 'm' | ''; tone?: 'soft' | 'normal' | 'deep'; }
+let voicePrefs: Record<string, VoicePref> = {};
+export function setVoicePrefs(v: Record<string, VoicePref>): void { voicePrefs = v || {}; }
+const FEMALE = /female|woman|zira|hazel|susan|samantha|victoria|karen|moira|tessa|fiona|serena|hedda|katja|anna|petra|laila|hoda|salma|zariyah|amira|helena|linda|kate|sara|nora|heera|sabina|eva|google uk english female/i;
+const MALE = /\bmale\b|david|mark|daniel|alex|fred|george|guy|ryan|thomas|oliver|maged|tarik|naayf|hamed|shakir|stefan|conrad|klaus|jonas|markus|hans|james|rishi|google uk english male/i;
+export function guessGender(name: string): 'f' | 'm' | '' {
+    if (/\bfemale\b/i.test(name)) return 'f';
+    if (/\bmale\b/i.test(name)) return 'm';
+    if (FEMALE.test(name)) return 'f';
+    if (MALE.test(name)) return 'm';
+    return '';
+}
+export function voicesFor(lang: string): SpeechSynthesisVoice[] {
+    try {
+        const base = lang.split('-')[0].toLowerCase();
+        return window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().replace('_', '-').split('-')[0] === base);
+    } catch { return []; }
+}
 export function speak(text: string, lang: string, rate: number): boolean {
     try {
         if (!('speechSynthesis' in window)) return false;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text.slice(0, 1200));
-        const base = lang.split('-')[0];
-        const voices = window.speechSynthesis.getVoices();
-        const voice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(base.toLowerCase()));
+        const base = lang.split('-')[0].toLowerCase();
+        const pref = voicePrefs[base] || {};
+        const list = voicesFor(lang);
+        let voice: SpeechSynthesisVoice | undefined = pref.voice ? list.find((v) => v.name === pref.voice) : undefined;
+        let genderMatched = true;
+        if (!voice && pref.gender) {
+            voice = list.find((v) => guessGender(v.name) === pref.gender);
+            if (!voice) genderMatched = false;
+        }
+        if (!voice) voice = list[0];
         if (voice) utter.voice = voice;
-        utter.lang = lang;
+        utter.lang = (voice && voice.lang) || lang;
+        let pitch = pref.tone === 'soft' ? 1.3 : pref.tone === 'deep' ? 0.7 : 1;
+        if (pref.gender && !pref.voice && !genderMatched) pitch *= pref.gender === 'f' ? 1.2 : 0.8;
+        utter.pitch = Math.min(2, Math.max(0.5, pitch));
         utter.rate = Math.min(2, Math.max(0.5, rate));
         window.speechSynthesis.speak(utter);
         return true;
