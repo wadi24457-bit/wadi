@@ -361,3 +361,7 @@ button, select, textarea, input { touch-action: manipulation; }
 
 .tr-install{border:0;border-radius:999px;padding:8px 14px;margin-inline-end:8px;background:linear-gradient(135deg,#00a67e,#0bb4c4);color:#fff;font:700 13px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,166,126,.35)}.tr-install-help{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}.tr-install-card{background:#fff;color:#0b1f1a;border-radius:20px;padding:20px;max-width:340px;display:flex;flex-direction:column;gap:10px;font-family:Cairo,sans-serif}[data-theme=dark] .tr-install-card{background:#0f2a24;color:#e7fff7}
 .tr-gate-install{display:flex;justify-content:center;margin-top:14px}.tr-gate-install .tr-install{margin:0}
+
+.tr-live { margin-top: 12px; }
+.tr-livevid { width: 100%; max-height: 60vh; background: #000; border-radius: 12px; object-fit: cover; }
+.tr-liveact { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }

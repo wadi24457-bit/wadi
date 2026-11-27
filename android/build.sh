@@ -5,7 +5,7 @@
 set -e
 mkdir -p out/cls
 $BT/aapt2 compile --dir res -o out/res.zip
-$BT/aapt2 link -o out/base.apk -I $JAR --manifest AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 3 --version-name 1.0.2 out/res.zip --java out/gen
+$BT/aapt2 link -o out/base.apk -I $JAR --manifest AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.0.3 out/res.zip --java out/gen
 java -jar ${ECJ:-ecj.jar} -8 -nowarn -cp $JAR -d out/cls src/com/instinct/wadi/MainActivity.java out/gen/com/instinct/wadi/R.java
 $BT/d8 --lib $JAR --min-api 24 --output out out/cls/com/instinct/wadi/*.class
 cp out/base.apk out/unsigned.apk && zip -q -j out/unsigned.apk out/classes.dex

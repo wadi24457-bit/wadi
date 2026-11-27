@@ -17,6 +17,7 @@ public class MainActivity extends Activity {
   static final String HOME = "https://wadi-9ni.pages.dev/";
   WebView web;
   PermissionRequest pending;
+  ArrayList<String> pendingGrant;
   ValueCallback<Uri[]> fileCb;
 
   @Override protected void onCreate(Bundle b) {
@@ -45,15 +46,17 @@ public class MainActivity extends Activity {
       @Override public void onPermissionRequest(final PermissionRequest req) {
         runOnUiThread(new Runnable() { public void run() {
           if (!req.getOrigin().toString().startsWith("https://wadi-9ni.pages.dev")) { req.deny(); return; }
-          boolean wantsAudio = false;
-          for (String r : req.getResources()) if (r.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) wantsAudio = true;
-          if (!wantsAudio) { req.deny(); return; }
-          if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            pending = req;
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
-          } else {
-            req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+          ArrayList<String> grant = new ArrayList<String>();
+          ArrayList<String> need = new ArrayList<String>();
+          for (String r : req.getResources()) {
+            if (r.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) { grant.add(r); need.add(Manifest.permission.RECORD_AUDIO); }
+            else if (r.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) { grant.add(r); need.add(Manifest.permission.CAMERA); }
           }
+          if (grant.isEmpty()) { req.deny(); return; }
+          ArrayList<String> missing = new ArrayList<String>();
+          if (Build.VERSION.SDK_INT >= 23) for (String p : need) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) missing.add(p);
+          if (missing.isEmpty()) { req.grant(grant.toArray(new String[0])); }
+          else { pending = req; pendingGrant = grant; requestPermissions(missing.toArray(new String[0]), 7); }
         }});
       }
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -74,9 +77,16 @@ public class MainActivity extends Activity {
 
   @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
     if (code == 7 && pending != null) {
-      if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) pending.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-      else pending.deny();
-      pending = null;
+      ArrayList<String> ok = new ArrayList<String>();
+      for (String g : pendingGrant) {
+        String perm = g.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE) ? Manifest.permission.CAMERA : Manifest.permission.RECORD_AUDIO;
+        boolean granted = false;
+        for (int i = 0; i < p.length; i++) if (p[i].equals(perm) && r[i] == PackageManager.PERMISSION_GRANTED) granted = true;
+        if (!granted && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) granted = true;
+        if (granted) ok.add(g);
+      }
+      if (ok.isEmpty()) pending.deny(); else pending.grant(ok.toArray(new String[0]));
+      pending = null; pendingGrant = null;
     }
   }
   @Override protected void onActivityResult(int req, int res, Intent d) {

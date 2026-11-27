@@ -1,4 +1,4 @@
-var CACHE = 'wadi-v17';
+var CACHE = 'wadi-v18';
 var CORE = ['.', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-v2-192.png', 'icons/icon-v2-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
