@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Caption, FileButton } from './kit-shim';
+import { Caption, FileButton, MdLines, cleanMd } from './kit-shim';
 import { dictionaryLookup, DictEntry } from './api';
 import { useApp, speak } from './ctx';
 import { Icon } from './icons';
@@ -22,7 +22,7 @@ export function Dict() {
     };
 
     const summary = (e: DictEntry): string => {
-        if (e.source === 'ai') return (e.aiText || '').split('\n')[0].slice(0, 120);
+        if (e.source === 'ai') return cleanMd((e.aiText || '').split('\n').find((l) => l.trim()) || '').replace(/\*+/g, '').slice(0, 120);
         const first = e.meanings[0] && e.meanings[0].defs[0];
         return first ? first.def.slice(0, 120) : '';
     };
@@ -52,7 +52,7 @@ export function Dict() {
                 </div>)}
                 {m.synonyms.length > 0 && <p className="tr-syn"><strong>{t.toolSynonyms}:</strong> {m.synonyms.join('، ')}</p>}
                 {m.antonyms.length > 0 && <p className="tr-syn"><strong>{ui === 'ar' ? 'الأضداد' : 'Antonyms'}:</strong> {m.antonyms.join('، ')}</p>}
-            </div>) : <div className="tr-assist-out" dir="auto">{(entry.aiText || '').split('\n').filter((l) => l.trim()).map((l, i) => <p key={i}>{l}</p>)}</div>}
+            </div>) : <div className="tr-assist-out" dir="auto"><MdLines text={entry.aiText || ''} /></div>}
             <div className="tr-actions">
                 <FileButton variant="secondary" compact onClick={() => addWord(entry.word, summary(entry))}>{t.dictSaveWord}</FileButton>
             </div>

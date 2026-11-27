@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Callout, Caption, CopyButton, FileButton } from './kit-shim';
+import { Callout, Caption, CopyButton, FileButton, MdLines } from './kit-shim';
 import { listen, sttSupported, sttMessage } from './stt';
 import { LANGUAGES, langName, detectLang } from './langs';
 import { Mode, MODES, translateText, fastTranslate, runAssist, AssistTool, QuotaError } from './api';
@@ -233,7 +233,7 @@ export function Translate({ embedded, restore }: { embedded?: boolean; restore?:
                 </div>
                 {assistBusy && <Caption>{t.working}</Caption>}
                 {assistOut && <div className="tr-assist-out" dir="auto">
-                    {assistOut.text.split('\n').filter((l) => l.trim()).map((line, i) => <p key={i}>{line}</p>)}
+                    <MdLines text={assistOut.text} />
                 </div>}
             </div>
         </div>}

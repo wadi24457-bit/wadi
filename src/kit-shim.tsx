@@ -73,3 +73,23 @@ export function useLocalState<T>(key: string, initial: T): [T, (v: T) => void, {
 
 export function useFileContext() { return { isOwnerUser: false }; }
 export function useWakeAgent() { return { busy: false, canRetry: false, retryAfterMs: 0, status: 'unavailable', message: '', wakeAgent: () => {}, retry: () => {} }; }
+
+function mdInline(s: string, key: string): React.ReactNode[] {
+    const out: React.ReactNode[] = [];
+    const re = /\*\*([^*]+)\*\*|\*([^*\n]+)\*|__([^_]+)__/g;
+    let last = 0; let m: RegExpExecArray | null; let i = 0;
+    while ((m = re.exec(s))) {
+        if (m.index > last) out.push(s.slice(last, m.index));
+        if (m[1] !== undefined || m[3] !== undefined) out.push(<strong key={key + i}>{m[1] !== undefined ? m[1] : m[3]}</strong>);
+        else out.push(<em key={key + i}>{m[2]}</em>);
+        last = m.index + m[0].length; i++;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+}
+export function cleanMd(line: string): string {
+    return line.replace(/\\\(|\\\)|\\\[|\\\]/g, '').replace(/^\s{0,3}#{1,6}\s*/, '').replace(/^\s*[-*•]\s+/, '• ').replace(/`/g, '');
+}
+export function MdLines({ text }: { text: string }) {
+    return <>{(text || '').split('\n').filter((l) => l.trim() && !/^\s*[-_*]{3,}\s*$/.test(l)).map((l, i) => <p key={i}>{mdInline(cleanMd(l), 'k' + i + '-')}</p>)}</>;
+}
